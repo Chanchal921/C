@@ -2,63 +2,50 @@
 #include <iostream>
 #include <unistd.h>
 #include <sys/wait.h>
-#include <cstring>
 using namespace std;
 
 int main()
 {
     int fd[2];
-    char message[] = "Hello from Parent Process!";
-    char buffer[100];
+    char buffer[20];
 
-    // Create a pipe
-    if (pipe(fd) == -1)
-    {
-        cout << "Pipe creation failed";
-        return 1;
-    }
+    pipe(fd);
 
-    // Create a child process
-    pid_t pid = fork();
+    int pid = fork();
 
-    if (pid < 0)
-    {
-        cout << "Process creation failed";
-        return 1;
-    }
-
-    if (pid > 0)
-    {
-        // Parent Process
-        close(fd[0]);  // Close reading end
-
-        cout << "Parent Process Created" << endl;
-        cout << "Parent is sending message to Child..." << endl;
-
-        write(fd[1], message, strlen(message) + 1);
-
-        close(fd[1]);  // Close writing end
-
-        wait(NULL);    // Wait for child termination
-
-        cout << "Child Process Terminated" << endl;
-        cout << "Parent Process Terminated" << endl;
-    }
-    else
+    if (pid == 0)
     {
         // Child Process
-        close(fd[1]);  // Close writing end
-
-        cout << "Child Process Created" << endl;
+        close(fd[1]);
 
         read(fd[0], buffer, sizeof(buffer));
 
-        cout << "Child received message: " << buffer << endl;
+        cout << "Child received: " << buffer << endl;
 
-        close(fd[0]);  // Close reading end
+        close(fd[0]);
+    }
+    else
+    {
+        // Parent Process
+        close(fd[0]);
 
-        cout << "Child Process Completed" << endl;
+        cout << "Parent Process Created" << endl;
+
+        write(fd[1], "Hello Child", 12);
+
+        close(fd[1]);
+
+        wait(NULL);
+
+        cout << "Child Process Terminated" << endl;
     }
 
     return 0;
 }
+
+
+
+fd[0] → Reading end.
+fd[1] → Writing end.
+if block==child
+else=parent
