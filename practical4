@@ -1,0 +1,70 @@
+
+#include <iostream>
+#include <thread>
+#include <mutex>
+#include <semaphore.h>
+#include <condition_variable>
+#include <queue>
+using namespace std;
+
+queue<int> buffer;
+mutex m;
+condition_variable cv;
+
+sem_t emptySlots, filledSlots;
+
+void producer()
+{
+    for(int i = 1; i <= 5; i++)
+    {
+        sem_wait(&emptySlots);
+
+        {
+            lock_guard<mutex> lock(m);
+
+            buffer.push(i);
+            cout << "Produced: " << i << endl;
+        }
+
+        cv.notify_one();
+        sem_post(&filledSlots);
+    }
+}
+
+void consumer()
+{
+    for(int i = 1; i <= 5; i++)
+    {
+        sem_wait(&filledSlots);
+
+        {
+            unique_lock<mutex> lock(m);
+
+            cv.wait(lock, [] { return !buffer.empty(); });
+
+            int item = buffer.front();
+            buffer.pop();
+
+            cout << "Consumed: " << item << endl;
+        }
+
+        sem_post(&emptySlots);
+    }
+}
+
+int main()
+{
+    thread p(producer);
+    thread c(consumer);
+
+    sem_init(&emptySlots, 0, 5);
+    sem_init(&filledSlots, 0, 0);
+
+    p.join();
+    c.join();
+
+    sem_destroy(&emptySlots);
+    sem_destroy(&filledSlots);
+
+    return 0;
+}
