@@ -17,10 +17,10 @@ void producer()
 {
     for(int i = 1; i <= 5; i++)
     {
-        sem_wait(&emptySlots);
+        sem_wait(&emptySlots);//empty slots 5 the, each time it decreases
 
         {
-            lock_guard<mutex> lock(m);
+            lock_guard<mutex> lock(m);//This creates a lock on mutex m.
 
             buffer.push(i);
             cout << "Produced: " << i << endl;
@@ -39,8 +39,9 @@ void consumer()
 
         {
             unique_lock<mutex> lock(m);
-
+            //unique_lock supports this automatic unlocking and relocking.
             cv.wait(lock, [] { return !buffer.empty(); });
+            //The condition_variable::wait() function requires a unique_lock.
 
             int item = buffer.front();
             buffer.pop();
@@ -68,3 +69,6 @@ int main()
 
     return 0;
 }
+Function	Purpose
+sem_wait()	Decreases semaphore value or waits
+sem_post()	Increases semaphore value and can wake a waiting thread
