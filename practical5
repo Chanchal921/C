@@ -105,3 +105,4 @@ need = max-avaialble
 f[20]	Finished status	0 = unfinished, 1 = finished
 s[20]	Safe sequence	Order of completed processes
 c	Counter	Number of completed processes
+resource management in operating systems and data centers.
