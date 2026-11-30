@@ -1,0 +1,131 @@
+
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main()
+{
+    int n, f;
+
+    cout << "Enter number of pages: ";
+    cin >> n;
+
+    int pages[100];
+
+    cout << "Enter page reference string: ";
+    for(int i = 0; i < n; i++)
+        cin >> pages[i];
+
+    cout << "Enter number of frames: ";
+    cin >> f;
+
+    // FIFO
+    vector<int> fifo;
+    int fifoFaults = 0, index = 0;
+
+    for(int i = 0; i < n; i++)
+    {
+        bool found = false;
+
+        for(int j = 0; j < fifo.size(); j++)
+        {
+            if(fifo[j] == pages[i])
+                found = true;
+        }
+
+        if(!found)
+        {
+            fifoFaults++;
+
+            if(fifo.size() < f)
+                fifo.push_back(pages[i]);
+            else
+            {
+                fifo[index] = pages[i];
+                index = (index + 1) % f;
+            }
+        }
+    }
+
+    // LRU
+    vector<int> lru;
+    int lruFaults = 0;
+
+    for(int i = 0; i < n; i++)
+    {
+        bool found = false;
+
+        for(int j = 0; j < lru.size(); j++)
+        {
+            if(lru[j] == pages[i])
+            {
+                found = true;
+                lru.erase(lru.begin() + j);
+                break;
+            }
+        }
+
+        if(!found)
+        {
+            lruFaults++;
+
+            if(lru.size() == f)
+                lru.erase(lru.begin());
+        }
+
+        lru.push_back(pages[i]);
+    }
+
+    // Optimal
+    vector<int> opt;
+    int optFaults = 0;
+
+    for(int i = 0; i < n; i++)
+    {
+        bool found = false;
+
+        for(int j = 0; j < opt.size(); j++)
+        {
+            if(opt[j] == pages[i])
+                found = true;
+        }
+
+        if(!found)
+        {
+            optFaults++;
+
+            if(opt.size() < f)
+                opt.push_back(pages[i]);
+            else
+            {
+                int farthest = -1, replace = 0;
+
+                for(int j = 0; j < opt.size(); j++)
+                {
+                    int k;
+
+                    for(k = i + 1; k < n; k++)
+                    {
+                        if(opt[j] == pages[k])
+                            break;
+                    }
+
+                    if(k > farthest)
+                    {
+                        farthest = k;
+                        replace = j;
+                    }
+                }
+
+                opt[replace] = pages[i];
+            }
+        }
+    }
+
+    cout << "\nPage Faults:\n";
+    cout << "FIFO: " << fifoFaults << endl;
+    cout << "LRU: " << lruFaults << endl;
+    cout << "Optimal: " << optFaults << endl;
+
+    return 0;
+}
