@@ -46,56 +46,78 @@ int main()
              << tat[i] << endl;
     }
 
+
     // SJF Scheduling (Non-Preemptive)
+
     cout << "\n--- SJF Scheduling ---\n";
 
-    int temp;
+    int at[20], bt2[20], wt2[20], tat2[20];
+    int completed[20] = {0};
 
-    for(int i = 0; i < n-1; i++)
+    int time = 0, count = 0;
+    int shortest;
+
+    for(int i = 0; i < n; i++)
     {
-        for(int j = i+1; j < n; j++)
-        {
-            if(bt[i] > bt[j])
-            {
-                temp = bt[i];
-                bt[i] = bt[j];
-                bt[j] = temp;
+        cout << "Enter Arrival Time for P" << i+1 << ": ";
+        cin >> at[i];
 
-                temp = p[i];
-                p[i] = p[j];
-                p[j] = temp;
+        cout << "Enter Burst Time for P" << i+1 << ": ";
+        cin >> bt2[i];
+    }
+
+    while(count < n)
+    {
+        shortest = -1;
+
+        for(int i = 0; i < n; i++)
+        {
+            if(at[i] <= time && completed[i] == 0)
+            {
+                if(shortest == -1 || bt2[i] < bt2[shortest])
+                {
+                    shortest = i;
+                }
             }
+        }
+
+        if(shortest == -1)
+        {
+            time++;
+        }
+        else
+        {
+            wt2[shortest] = time - at[shortest];
+
+            time = time + bt2[shortest];
+
+            tat2[shortest] = time - at[shortest];
+
+            completed[shortest] = 1;
+
+            count++;
         }
     }
 
-    wt[0] = 0;
-
-    for(int i = 1; i < n; i++)
-    {
-        wt[i] = wt[i-1] + bt[i-1];
-    }
+    cout << "\nProcess\tAT\tBT\tWT\tTAT\n";
 
     for(int i = 0; i < n; i++)
     {
-        tat[i] = wt[i] + bt[i];
+        cout << "P" << i+1 << "\t"
+             << at[i] << "\t"
+             << bt2[i] << "\t"
+             << wt2[i] << "\t"
+             << tat2[i] << endl;
     }
 
-    cout << "Process\tBT\tWT\tTAT\n";
-
-    for(int i = 0; i < n; i++)
-    {
-        cout << "P" << p[i] << "\t"
-             << bt[i] << "\t"
-             << wt[i] << "\t"
-             << tat[i] << endl;
-    }
 
     // Round Robin Scheduling
+
     cout << "\n--- Round Robin Scheduling ---\n";
 
     int rem[20];
     int quantum;
-    int time = 0;
+    int timeRR = 0;
 
     cout << "Enter Time Quantum: ";
     cin >> quantum;
@@ -118,13 +140,13 @@ int main()
 
                 if(rem[i] > quantum)
                 {
-                    time += quantum;
+                    timeRR += quantum;
                     rem[i] -= quantum;
                 }
                 else
                 {
-                    time += rem[i];
-                    wt[i] = time - bt[i];
+                    timeRR += rem[i];
+                    wt[i] = timeRR - bt[i];
                     rem[i] = 0;
                 }
             }
@@ -148,6 +170,7 @@ int main()
 
     return 0;
 }
+
 
 ct = bt 0 ka as it is baki ka sum krte jao
 tat =ct-at
