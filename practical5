@@ -1,0 +1,100 @@
+
+#include<iostream>
+using namespace std;
+
+int main(){
+    int n,m,a[20][20],mx[20][20],need[20][20],av[20],f[20],s[20],c;
+
+    cout<<"Enter processes and resources: ";
+    cin>>n>>m;
+
+    cout<<"Enter Allocation Matrix:\n";
+    for(int i=0;i<n;i++)
+        for(int j=0;j<m;j++)
+            cin>>a[i][j];
+
+    cout<<"Enter Maximum Matrix:\n";
+    for(int i=0;i<n;i++)
+        for(int j=0;j<m;j++){
+            cin>>mx[i][j];
+            need[i][j]=mx[i][j]-a[i][j];
+        }
+
+    cout<<"Enter Available:\n";
+    for(int j=0;j<m;j++)
+        cin>>av[j];
+
+    int choice,change;
+
+    cout<<"\n1. Increase Available Resources";
+    cout<<"\n2. Decrease Available Resources";
+    cout<<"\nEnter choice: ";
+    cin>>choice;
+
+    if(choice==1){
+        cout<<"Enter resources to add for each resource type:\n";
+        for(int j=0;j<m;j++){
+            cin>>change;
+            av[j]+=change;
+        }
+    }
+    else if(choice==2){
+        cout<<"Enter resources to remove for each resource type:\n";
+        for(int j=0;j<m;j++){
+            cin>>change;
+            if(change<0 || change>av[j]){
+                cout<<"Invalid resource removal!";
+                return 0;
+            }
+            av[j]-=change;
+        }
+    }
+    else{
+        cout<<"Invalid choice!";
+        return 0;
+    }
+
+    cout<<"\nUpdated Available: ";
+    for(int j=0;j<m;j++)
+        cout<<av[j]<<" ";
+
+    for(int i=0;i<n;i++)
+        f[i]=0;
+
+    c=0;
+
+    while(c<n){
+        bool found=false;
+
+        for(int i=0;i<n;i++)if(!f[i]){
+            int j;
+
+            for(j=0;j<m;j++)
+                if(need[i][j]>av[j])
+                    break;
+
+            if(j==m){
+                for(int j=0;j<m;j++)
+                    av[j]+=a[i][j];
+
+                s[c++]=i;
+                f[i]=1;
+                found=true;
+            }
+        }
+
+        if(!found)
+            break;
+    }
+
+    if(c==n){
+        cout<<"\nSystem is in Safe State\nSafe Sequence: ";
+        for(int i=0;i<n;i++)
+            cout<<"P"<<s[i]<<" ";
+    }
+    else{
+        cout<<"\nSystem is in Unsafe State";
+    }
+
+    return 0;
+}
